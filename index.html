@@ -136,9 +136,9 @@ const floors = [1, 2];
 const nodes = {
   // ----- Floor 1 -----
   entrance:  { floor:1, x:300, y:360, room:true, c:"svc", ic:"🚪", name:"Main Entrance", ar:"المدخل الرئيسي" },
-  hallL1:    { floor:1, x:100, y:200, lm:{ en:"the restrooms", ar:"دورات المياه" } },
+  hallL1:    { floor:1, x:100, y:200, lm:{ en:"Men's Restroom", ar:"دورة مياه الرجال" } },
   hallC1:    { floor:1, x:300, y:200 },
-  hallR1:    { floor:1, x:500, y:200, lm:{ en:"Room 44", ar:"غرفة 44" } },
+  hallR1:    { floor:1, x:500, y:200, lm:{ en:"Women's Restroom", ar:"دورة مياه النساء" } },
   stairs1:   { floor:1, x:190, y:200, type:"stairs" },
   elev1:     { floor:1, x:410, y:200, type:"elevator" },
   emergency: { floor:1, x:100, y:90,  room:true, c:"er",   ic:"🚑", name:"Emergency",  ar:"الطوارئ" },
@@ -147,15 +147,15 @@ const nodes = {
   cafeteria: { floor:1, x:100, y:310, room:true, c:"food", ic:"☕", name:"Cafeteria",  ar:"الكافتيريا" },
   lab:       { floor:1, x:500, y:310, room:true,            ic:"🧪", name:"Laboratory", ar:"المختبر" },
   // ----- Floor 2 -----
-  hallL2:    { floor:2, x:100, y:200, lm:{ en:"the water fountain", ar:"نافورة المياه" } },
+  hallL2:    { floor:2, x:100, y:200, lm:{ en:"The Water Fountain", ar:"نافورة المياه" } },
   hallC2:    { floor:2, x:300, y:200 },
-  hallR2:    { floor:2, x:500, y:200, lm:{ en:"Room 244", ar:"غرفة 244" } },
+  hallR2:    { floor:2, x:500, y:200, lm:{ en:"The Vending Machine", ar:"مكينة البيع" } },
   stairs2:   { floor:2, x:190, y:200, type:"stairs" },
   elev2:     { floor:2, x:410, y:200, type:"elevator" },
-  cardiology:{ floor:2, x:100, y:90,  room:true, ic:"❤️", name:"Cardiology",    ar:"القلب" },
+  cardiology:{ floor:2, x:100, y:90,  room:true, ic:"🫀", name:"Cardiology",    ar:"القلب" },
   pediatrics:{ floor:2, x:300, y:90,  room:true, ic:"🧸", name:"Pediatrics",    ar:"الأطفال" },
-  surgery:   { floor:2, x:500, y:90,  room:true, ic:"🔬", name:"Surgery",       ar:"العمليات" },
-  icu:       { floor:2, x:100, y:310, room:true, c:"er", ic:"🫀", name:"ICU",    ar:"العناية المركزة" },
+  surgery:   { floor:2, x:500, y:90,  room:true, ic:"🪡", name:"Surgery",       ar:"العمليات" },
+  icu:       { floor:2, x:100, y:310, room:true, c:"er", ic:"🩺", name:"ICU",    ar:"العناية المركزة" },
   wards:     { floor:2, x:500, y:310, room:true, ic:"🛏️", name:"Patient Rooms", ar:"غرف المرضى" },
 };
 
