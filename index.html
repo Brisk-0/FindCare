@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>FindCare</title>
+<title>HospitalGo</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:#202124}
@@ -48,7 +48,39 @@ ol.st li{display:flex;gap:12px;padding:10px 0;border-top:1px solid #f1f3f4;align
 #toast{position:absolute;top:130px;left:50%;transform:translateX(-50%);background:#323232;color:#fff;padding:10px 16px;border-radius:8px;
   z-index:9;opacity:0;transition:opacity .3s;pointer-events:none;max-width:85%;text-align:center}
 svg text{font-family:inherit}
+#v3d{position:fixed;inset:0;z-index:20;display:none;background:#e8f0fe}
+#v3c{position:absolute;inset:0}
+#v3c canvas{width:100%;height:100%;display:block;touch-action:none}
+#b3{position:absolute;top:10px;inset-inline:10px;max-width:560px;margin:0 auto;background:#0b6b3a;color:#fff;border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#b3 .ic{font-size:38px;line-height:1}#b3 .tx{font-size:18px;font-weight:500}
+#fl3{position:absolute;inset-inline-start:12px;bottom:130px;background:#fff;border-radius:18px;padding:8px 14px;font-weight:600;box-shadow:0 1px 4px rgba(60,64,67,.35)}
+#bar3{position:absolute;inset-inline:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;padding:14px 16px 18px;max-width:640px;margin:0 auto;box-shadow:0 -2px 10px rgba(60,64,67,.3)}
+#darkBtn{border:0;background:#f1f3f4;border-radius:50%;width:34px;height:34px;font-size:16px}
+
+/* ---------- DARK MODE ---------- */
+body.dark{color:#e8eaed}
+body.dark #app{background:#202124}
+body.dark #map,body.dark #v3c canvas{filter:invert(1) hue-rotate(180deg)}
+body.dark .card,body.dark #sheet,body.dark #bar3,body.dark #fl3{background:#303134;color:#e8eaed;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+body.dark #q{color:#e8eaed}
+body.dark #q::placeholder{color:#9aa0a6}
+body.dark #langBtn,body.dark #darkBtn,body.dark .x,body.dark .pinIc{background:#3c4043;color:#e8eaed}
+body.dark .res{border-bottom-color:#3c4043}
+body.dark .res:active{background:#3c4043}
+body.dark .res small,body.dark .sub{color:#9aa0a6}
+body.dark .chip{background:#303134;color:#e8eaed;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+body.dark .chip.on{background:#394457;color:#8ab4f8}
+body.dark .fl{background:#303134;color:#e8eaed;border-bottom-color:#3c4043}
+body.dark .fl.on{background:#394457;color:#8ab4f8}
+body.dark .fb{background:#303134;color:#e8eaed;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+body.dark .fb.on{background:#394457}
+body.dark .btns button{background:#3c4043;color:#e8eaed;border-color:#5f6368}
+body.dark .btns .go{background:#1a73e8;border-color:#1a73e8;color:#fff}
+body.dark .btns .exit{background:#d93025;border-color:#d93025;color:#fff}
+body.dark ol.st li{border-top-color:#3c4043}
+body.dark .green{color:#81c995}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
 <div id="app">
@@ -58,6 +90,7 @@ svg text{font-family:inherit}
     <div class="card" id="searchBar">
       <span>🔍</span>
       <input id="q" autocomplete="off" oninput="showResults()" onfocus="showResults()">
+      <button id="darkBtn" onclick="toggleDark()">🌙</button>
       <button id="langBtn" onclick="toggleLang()">ع</button>
     </div>
     <div class="card" id="results"></div>
@@ -75,6 +108,20 @@ svg text{font-family:inherit}
   </div>
   <div id="sheet"></div>
   <div id="toast"></div>
+  <div id="v3d">
+  <div id="v3c"></div>
+  <div id="b3"></div>
+  <div id="fl3"></div>
+  <div id="bar3">
+    <div class="big" id="rem3"></div>
+    <div class="btns">
+      <button id="pp3" onclick="toggle3()"></button>
+      <button onclick="restart3()">↺</button>
+      <button id="vw3" onclick="view3()"></button>
+      <button class="exit" onclick="close3D()">✕</button>
+    </div>
+  </div>
+</div>
 </div>
 
 <script>
@@ -494,12 +541,13 @@ function updateSheet() {
       h = `<div class="row"><div><div class="big">${name}</div><div class="sub">${L().floor} ${fl}</div></div><button class="x" onclick="closeRoute()">✕</button></div>
            <div class="meta"><span class="green">${mins} ${L().min}</span> · ${Math.round(total)} ${L().m} ${accessible?"♿":""}</div>
            <div class="btns"><button class="go" onclick="startNav()">➤ ${L().start}</button>
+           <button onclick="open3D()">🧊 3D</button>
            <button onclick="showSteps=!showSteps;updateSheet()">${L().steps} ${showSteps?"▴":"▾"}</button></div>`;
       if (showSteps) h += `<ol class="st">${steps.map(s => `<li><span class="si">${stepIcon(s)}</span><span>${stepText(s)}</span></li>`).join("")}</ol>`;
     }
   } else if (mode === "nav") {
     h = `<div class="row"><div><div class="big" id="remain"></div><div class="sub">${name}</div></div></div>
-         <div class="btns"><button onclick="toggleSim()">${sim?"⏸ "+L().pause:"▶ "+L().demo}</button>
+         <div class="btns"><button onclick="open3D()">🧊 3D</button><button onclick="toggleSim()">${sim?"⏸ "+L().pause:"▶ "+L().demo}</button>
          <button class="exit" onclick="closeRoute()">${L().exit}</button></div>`;
   } else {
     h = `<div class="row"><div><div class="big">✅ ${name}</div></div></div><div class="btns"><button class="go" onclick="closeRoute()">${L().done}</button></div>`;
@@ -557,7 +605,8 @@ function setPos(x, y, f) {
 function pick(id) {
   dest = id; mode = "preview"; showSteps = false; q.value = ""; q.blur(); results.style.display = "none";
   viewFloor = pos.floor; follow = false;
-  route(); refresh(true); fitRoute();
+    route(); refresh(true); fitRoute();
+  if (AUTO_3D && curPath.length) open3D();
 }
 function startNav() { mode = "nav"; follow = true; refresh(true); recenter(); }
 function closeRoute() { dest = null; mode = "idle"; sim = false; route(); recenter(); follow = false; refresh(true); }
@@ -610,6 +659,267 @@ function toggleGps() {
     if (dist(m, pos) > 8) setPos(m.x, m.y, pos.floor);
   }, err => toast(err.message), { enableHighAccuracy:true, maximumAge:1000 });
   chip.classList.add("on");
+}
+
+// =====================================================================
+// 8b. 3D VIEW (Three.js): built from the same nodes/edges data
+// =====================================================================
+const AUTO_3D = true;            // set false to open 3D only via the 🧊 button
+const T3 = {
+  en:{ walk:"Walk", pause:"Pause", fp:"Walk view", ov:"Overview", elev:"Elevator", stairs:"Stairs" },
+  ar:{ walk:"امشِ", pause:"إيقاف", fp:"منظور المشي", ov:"نظرة عامة", elev:"المصعد", stairs:"الدرج" },
+};
+let v3on=false, R3=null, C3=null, S3=null, G3={}, M3=null, raf3=0, last3=0;
+let pp=[], W={}, mode3="ov", az3=0, hudKey="";
+
+function rr3(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();}
+
+function sprite3(text, o={}) {
+  const h = o.h || 1.2, fs = 64, font = `600 ${fs}px system-ui,"Segoe UI",Arial,sans-serif`;
+  const c = document.createElement("canvas"), x = c.getContext("2d");
+  x.font = font;
+  const w = Math.ceil(x.measureText(text).width + fs), hh = Math.ceil(fs * 1.7);
+  c.width = w; c.height = hh; x.font = font;
+  x.fillStyle = o.bg || "rgba(255,255,255,.96)"; rr3(x, 0, 0, w, hh, hh/2.4); x.fill();
+  x.fillStyle = o.fg || "#202124"; x.textAlign = "center"; x.textBaseline = "middle";
+  x.fillText(text, w/2, hh/2 + 3);
+  const t = new THREE.CanvasTexture(c); t.minFilter = THREE.LinearFilter;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:t, transparent:true }));
+  sp.scale.set(h * w / hh, h, 1);
+  return sp;
+}
+
+function build3D() {
+  const S = SCALE, T = T3[lang];
+  S3 = new THREE.Scene();
+  S3.background = new THREE.Color(0xe8f0fe);
+  S3.fog = new THREE.Fog(0xe8f0fe, 90, 420);
+  S3.add(new THREE.AmbientLight(0xffffff, .8));
+  const sun = new THREE.DirectionalLight(0xffffff, .55); sun.position.set(40, 80, 30); S3.add(sun);
+  const mat = c => new THREE.MeshLambertMaterial({ color:c });
+  const pal = { er:0xfce8e6, food:0xfef7e0, svc:0xe6f4ea };
+  G3 = {};
+
+  for (const f of floors) {
+    const g = new THREE.Group(); S3.add(g); G3[f] = g;
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(115.2, .4, 71.6), mat(0xdde1e6));
+    slab.position.set(60, -.2, 43.4); g.add(slab);
+
+    // corridors
+    for (const [a, b] of edges) {
+      const A = nodes[a], B = nodes[b]; if (A.floor !== f || B.floor !== f) continue;
+      const dx = (B.x-A.x)/S, dz = (B.y-A.y)/S, len = Math.hypot(dx, dz);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(len, .12, 4.4), mat(0xffffff));
+      m.position.set((A.x+B.x)/2/S, .06, (A.y+B.y)/2/S); m.rotation.y = -Math.atan2(dz, dx); g.add(m);
+    }
+
+    for (const id in nodes) {
+      const n = nodes[id]; if (id === "__me" || n.floor !== f) continue;
+      const x = n.x/S, z = n.y/S;
+
+      if (n.room) {                                          // rooms: pad + 3 walls + door gap + sign
+        const nb = edges.find(e => e[0] === id || e[1] === id);
+        const o = nodes[nb[0] === id ? nb[1] : nb[0]];
+        const door = o.y > n.y ? 1 : -1, isD = id === dest;
+        const pad = new THREE.Mesh(new THREE.BoxGeometry(18, .16, 10), mat(isD ? 0xfad2cf : (pal[n.c] || 0xe8f0fe)));
+        pad.position.set(x, .08, z); g.add(pad);
+        const wm = mat(0xf8f9fa);
+        const wall = (w, d, px, pz) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 3.2, d), wm); m.position.set(px, 1.6, pz); g.add(m); };
+        wall(18, .3, x, z - door*5); wall(.3, 10, x-9, z); wall(.3, 10, x+9, z);
+        wall(6.5, .3, x-5.75, z + door*5); wall(6.5, .3, x+5.75, z + door*5);
+        const sg = sprite3(`${n.ic} ${nm(id)}`, { h:1.5, bg:isD ? "#ea4335" : undefined, fg:isD ? "#fff" : undefined });
+        sg.position.set(x, 4.4, z + door*5); g.add(sg);
+      } else {
+        const j = new THREE.Mesh(new THREE.BoxGeometry(4.4, .12, 4.4), mat(0xffffff)); j.position.set(x, .06, z); g.add(j);
+        if (n.type) {                                        // stairs / elevator beside the corridor
+          const disc = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, .05, 24), new THREE.MeshBasicMaterial({ color:0xf9ab00 }));
+          disc.position.set(x, .15, z); g.add(disc);
+          if (n.type === "elevator") {
+            const b = new THREE.Mesh(new THREE.BoxGeometry(3, 3.2, 3), mat(0xb0bec5)); b.position.set(x, 1.6, z-3.9); g.add(b);
+          } else {
+            for (let i = 0; i < 5; i++) {
+              const s = new THREE.Mesh(new THREE.BoxGeometry(3, .5*(i+1), .7), mat(0xb0bec5));
+              s.position.set(x, .25*(i+1), z - 5.6 + i*.7); g.add(s);
+            }
+          }
+          const sg = sprite3(`${n.type === "elevator" ? "🛗" : "🪜"} ${n.type === "elevator" ? T.elev : T.stairs}`, { h:1.1 });
+          sg.position.set(x, 4.2, z-3.9); g.add(sg);
+        } else if (n.lm) {                                   // custom landmark
+          const sg = sprite3(`📍 ${n.lm[lang]}`, { h:.9 }); sg.position.set(x, 2.5, z); g.add(sg);
+        }
+      }
+    }
+  }
+
+  // ---- route, arrows, turn signs, destination beacon ----
+  const cs = new THREE.Shape(); cs.moveTo(.7, 0); cs.lineTo(-.45, .55); cs.lineTo(-.15, 0); cs.lineTo(-.45, -.55); cs.closePath();
+  const cg = new THREE.ShapeGeometry(cs); cg.rotateX(-Math.PI/2);
+  const blue = new THREE.MeshBasicMaterial({ color:0x4285f4 });
+  const white = new THREE.MeshBasicMaterial({ color:0xffffff, side:THREE.DoubleSide });
+  for (let i = 1; i < curPath.length; i++) {
+    const A = nodes[curPath[i-1]], B = nodes[curPath[i]];
+    if (A.floor !== B.floor) continue;
+    const dx = (B.x-A.x)/S, dz = (B.y-A.y)/S, len = Math.hypot(dx, dz); if (len < .1) continue;
+    const g = G3[A.floor], rot = -Math.atan2(dz, dx);
+    const rb = new THREE.Mesh(new THREE.BoxGeometry(len, .06, 1.1), blue);
+    rb.position.set((A.x+B.x)/2/S, .2, (A.y+B.y)/2/S); rb.rotation.y = rot; g.add(rb);
+    for (let t = 1; t < len - .5; t += 2.4) {
+      const c = new THREE.Mesh(cg, white);
+      c.position.set(A.x/S + dx/len*t, .26, A.y/S + dz/len*t); c.rotation.y = rot; g.add(c);
+    }
+  }
+  for (const s of steps) {
+    if (!((s.kind === "walk" && s.turn) || s.kind === "stairs" || s.kind === "elevator")) continue;
+    const n = nodes[curPath[s.fromIdx]];
+    const txt = s.turn ? `${stepIcon(s)} ${L()[s.turn]}` : `${stepIcon(s)} → ${s.floor}`;
+    const sg = sprite3(txt, { h:1.3, bg:"#1a73e8", fg:"#fff" });
+    sg.position.set(n.x/S, 2.9, n.y/S); G3[n.floor].add(sg);
+  }
+  const dn = nodes[dest];
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, 14, 16), new THREE.MeshBasicMaterial({ color:0xea4335, transparent:true, opacity:.35 }));
+  beam.position.set(dn.x/S, 7, dn.y/S); G3[dn.floor].add(beam);
+
+  // "you" marker (blue dot) for overview mode
+  M3 = new THREE.Group();
+  M3.add(new THREE.Mesh(new THREE.SphereGeometry(.5, 16, 16), new THREE.MeshBasicMaterial({ color:0x4285f4 })));
+  const ring = new THREE.Mesh(new THREE.RingGeometry(.8, 1.1, 32), new THREE.MeshBasicMaterial({ color:0x4285f4, transparent:true, opacity:.5, side:THREE.DoubleSide }));
+  ring.rotation.x = -Math.PI/2; ring.position.y = -.3; M3.add(ring);
+  S3.add(M3);
+}
+
+function initR3() {
+  if (R3) return;
+  R3 = new THREE.WebGLRenderer({ antialias:true });
+  R3.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  C3 = new THREE.PerspectiveCamera(60, 1, .1, 600);
+  $("v3c").appendChild(R3.domElement);
+  let x0 = null; const cv = R3.domElement;
+  cv.addEventListener("pointerdown", e => { x0 = e.clientX; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointermove", e => { if (x0 !== null && mode3 === "ov") { az3 -= (e.clientX - x0) * .008; x0 = e.clientX; } });
+  cv.addEventListener("pointerup", () => x0 = null);
+  window.addEventListener("resize", size3);
+}
+function size3() {
+  if (!R3) return;
+  const w = window.innerWidth, h = window.innerHeight;
+  R3.setSize(w, h); C3.aspect = w / h; C3.updateProjectionMatrix();
+}
+
+function open3D() {
+  if (!curPath.length || !dest) return;
+  if (typeof THREE === "undefined") { toast("3D library not loaded. Check your internet connection."); return; }
+  sim = false;
+  initR3(); build3D(); size3();
+  pp = curPath.map(id => ({ x:nodes[id].x, y:nodes[id].y, floor:nodes[id].floor }));
+  mode3 = "ov"; az3 = 0; hudKey = "";
+  restart3(false);
+  $("v3d").style.display = "block";
+  v3on = true; last3 = performance.now(); cancelAnimationFrame(raf3); raf3 = requestAnimationFrame(loop3);
+}
+function close3D() { v3on = false; cancelAnimationFrame(raf3); $("v3d").style.display = "none"; }
+
+function restart3(play = true) {
+  W = { x:pp[0].x, y:pp[0].y, floor:pp[0].floor, i:1, yaw:0, tgt:0, pause:0, playing:false, done:false, started:false };
+  for (let i = 1; i < pp.length; i++)
+    if (pp[i].floor === pp[i-1].floor && Math.hypot(pp[i].x-pp[i-1].x, pp[i].y-pp[i-1].y) > .5) {
+      W.tgt = W.yaw = Math.atan2(pp[i].y-pp[i-1].y, pp[i].x-pp[i-1].x); break;
+    }
+  if (play) { W.started = true; W.playing = true; mode3 = "fp"; }
+  hudKey = "";
+}
+function toggle3() {
+  if (W.done) { restart3(true); return; }
+  if (!W.started) { W.started = true; mode3 = "fp"; W.playing = true; } else W.playing = !W.playing;
+  hudKey = "";
+}
+function view3() { mode3 = mode3 === "fp" ? "ov" : "fp"; hudKey = ""; }
+
+function advance3(dt) {
+  if (!W.playing || W.done) return;
+  if (W.pause > 0) {                                   // taking stairs / elevator
+    W.pause -= dt;
+    if (W.pause <= 0) { const n = pp[W.i]; W.x = n.x; W.y = n.y; W.floor = n.floor; W.i++; }
+  } else {
+    let m = 45 * dt;
+    while (m > 0 && W.i < pp.length) {
+      const n = pp[W.i];
+      if (n.floor !== W.floor) { W.pause = 1.6; break; }
+      const dx = n.x-W.x, dy = n.y-W.y, d = Math.hypot(dx, dy);
+      if (d > .01) W.tgt = Math.atan2(dy, dx);
+      if (d <= m) { W.x = n.x; W.y = n.y; W.i++; m -= d; } else { W.x += dx/d*m; W.y += dy/d*m; m = 0; }
+    }
+  }
+  if (W.i >= pp.length) { W.done = true; W.playing = false; }
+}
+
+function rem3(toIdx) {                                 // meters from the walker to path node toIdx
+  if (W.i > toIdx || W.i >= pp.length) return 0;
+  let m = pp[W.i].floor === W.floor ? Math.hypot(pp[W.i].x-W.x, pp[W.i].y-W.y) : 0;
+  for (let i = W.i+1; i <= toIdx; i++) {
+    const a = pp[i-1], b = pp[i];
+    if (a.floor === b.floor) m += Math.hypot(a.x-b.x, a.y-b.y);
+  }
+  return m / SCALE;
+}
+function cur3() {
+  const i = Math.min(W.i, pp.length-1);
+  return steps.find(s => s.kind !== "arrive" && s.fromIdx < i && i <= s.toIdx)
+      || steps.find(s => s.toIdx >= i) || steps[steps.length-1];
+}
+
+function hud3() {
+  let ic, tx;
+  if (W.done) { ic = "✅"; tx = `${L().arrived} <b>${nm(dest)}</b>`; }
+  else {
+    const s = cur3(), r = Math.max(1, Math.round(rem3(s.toIdx)));
+    const showTurn = s.kind === "walk" && r > s.meters - 2;
+    ic = s.kind === "walk" && !showTurn ? "⬆️" : stepIcon(s);
+    tx = stepText(s, r, showTurn);
+  }
+  const m = Math.round(rem3(pp.length-1));
+  const key = ic + tx + m + W.floor + W.playing + mode3 + lang;
+  if (key === hudKey) return; hudKey = key;
+  $("b3").innerHTML = `<div class="ic">${ic}</div><div class="tx">${tx}</div>`;
+  $("rem3").innerHTML = `<span class="green">${Math.max(1, Math.ceil(m/60))} ${L().min}</span> · ${m} ${L().m}`;
+  $("fl3").textContent = `${L().floor} ${W.floor}`;
+  $("pp3").textContent = W.playing ? "⏸ " + T3[lang].pause : "▶ " + T3[lang].walk;
+  $("vw3").textContent = mode3 === "fp" ? "🗺 " + T3[lang].ov : "👁 " + T3[lang].fp;
+}
+
+function loop3(t) {
+  if (!v3on) return;
+  raf3 = requestAnimationFrame(loop3);
+  const dt = Math.min(.1, (t - last3) / 1000); last3 = t;
+  advance3(dt);
+  let d = W.tgt - W.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); W.yaw += d * Math.min(1, dt * 5);
+  const x = W.x / SCALE, z = W.y / SCALE;
+  for (const f of floors) G3[f].visible = f === W.floor;
+  M3.position.set(x, .5, z); M3.visible = mode3 === "ov";
+  if (mode3 === "fp") {
+    C3.position.set(x, 1.7, z);
+    C3.lookAt(x + Math.cos(W.yaw)*6, 1.5, z + Math.sin(W.yaw)*6);
+  } else {
+    const k = Math.max(1, 1.2 / C3.aspect), dist = 75 * k, el = .85;
+    C3.position.set(60 + Math.sin(az3)*Math.cos(el)*dist, Math.sin(el)*dist, 43 + Math.cos(az3)*Math.cos(el)*dist);
+    C3.lookAt(60, 0, 43);
+  }
+  hud3();
+  R3.render(S3, C3);
+}
+
+// =====================================================================
+// 8c. DARK MODE
+// =====================================================================
+function setDark(on) {
+  document.body.classList.toggle("dark", on);
+  $("darkBtn").textContent = on ? "☀️" : "🌙";
+  try { localStorage.setItem("hg-dark", on ? "1" : "0"); } catch (e) {}
+}
+function toggleDark() { setDark(!document.body.classList.contains("dark")); }
+{
+  let saved = null;
+  try { saved = localStorage.getItem("hg-dark"); } catch (e) {}
+  setDark(saved === null ? window.matchMedia("(prefers-color-scheme: dark)").matches : saved === "1");
 }
 
 // =====================================================================
